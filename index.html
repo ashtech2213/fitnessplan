@@ -9,7 +9,6 @@
   <meta name="apple-mobile-web-app-title" content="Fitness PWA" />
   <title>Daily Fitness &amp; Meal Planner PWA</title>
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -22,7 +21,6 @@
     };
   </script>
 
-  <!-- Fonts, Charts & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -31,7 +29,7 @@
 
   <style>
     body { font-family: 'Inter', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
-    .tab-panel { animation: panelIn 0.22s ease-out; }
+    .tab-panel { animation: panelIn 0.2s ease-out; }
     @keyframes panelIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -40,9 +38,8 @@
     .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
 
-  <!-- Toast Notifications -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
   <!-- Top Bar -->
@@ -50,7 +47,7 @@
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-600 flex items-center justify-center text-white shadow-md shrink-0">
             <i data-lucide="zap" class="w-5 h-5"></i>
           </div>
           <div>
@@ -59,27 +56,27 @@
                 Daily Fitness &amp; Meal Planner
               </h1>
               <span id="backendStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Local + Auto-Sync
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> CSV Ready
               </span>
             </div>
-            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-              Page 1 ↔ Page 3 Live Sync • Gemini Meal &amp; Weekly Coach • PWA Ready
+            <p id="syncMetaText" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+              2027 Tracker • Page 1 ↔ Page 3 Auto-Sync • Gemini Coach
             </p>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <button id="syncNowBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Sync CSV</span>
+          </button>
           <button id="openSheetsModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
             <i data-lucide="sheet" class="w-3.5 h-3.5 text-emerald-500"></i>
-            <span>Sheets Backend</span>
+            <span>Sheets</span>
           </button>
           <button id="openGeminiModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition">
             <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
             <span id="geminiKeyBtnLabel">Gemini Key</span>
-          </button>
-          <button id="openPwaModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
-            <i data-lucide="smartphone" class="w-3.5 h-3.5 text-sky-500"></i>
-            <span>PWA Setup</span>
           </button>
           <button id="themeToggleBtn" type="button" aria-label="Toggle Theme" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
             <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
@@ -94,63 +91,55 @@
   <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 flex-1">
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
 
-      <!-- Navigation Tabs -->
+      <!-- Tabs -->
       <div class="border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 pt-2.5 overflow-x-auto custom-scroll">
-        <nav class="flex gap-1 sm:gap-2 min-w-max" aria-label="Main Tabs">
-          <button data-tab="today" class="nav-btn inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-emerald-500 text-emerald-600 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/30 transition">
-            <i data-lucide="utensils-crossed" class="w-4 h-4"></i>
-            1. Today's Plan
+        <nav class="flex gap-1 sm:gap-2 min-w-max">
+          <button data-tab="today" class="nav-btn inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-emerald-500 text-emerald-600 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/30">
+            <i data-lucide="utensils-crossed" class="w-4 h-4"></i> 1. Today's Plan
           </button>
-          <button data-tab="gym" class="nav-btn inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition">
-            <i data-lucide="dumbbell" class="w-4 h-4"></i>
-            2. Gym Split
+          <button data-tab="gym" class="nav-btn inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-600 dark:text-slate-400">
+            <i data-lucide="dumbbell" class="w-4 h-4"></i> 2. Gym Split
           </button>
-          <button data-tab="tracker" class="nav-btn inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition">
-            <i data-lucide="table-2" class="w-4 h-4"></i>
-            3. Daily Tracker
+          <button data-tab="tracker" class="nav-btn inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-600 dark:text-slate-400">
+            <i data-lucide="table-2" class="w-4 h-4"></i> 3. Daily Tracker
           </button>
-          <button data-tab="ai" class="nav-btn inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition">
-            <i data-lucide="sparkles" class="w-4 h-4"></i>
-            4. AI Weekly Review
+          <button data-tab="ai" class="nav-btn inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-600 dark:text-slate-400">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> 4. AI Weekly Review
           </button>
         </nav>
       </div>
 
-      <!-- ==================== PAGE 1: TODAY'S PLAN ==================== -->
+      <!-- TAB 1: TODAY'S PLAN -->
       <section id="panel-today" class="tab-panel p-4 sm:p-6 space-y-6">
-
-        <!-- Target Calories, Cuisine & Gemini Generator Controls -->
         <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-4">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">
                 AI Meal Plan Designer &amp; Daily Timeline
-                <span id="aiUpdatedPill" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">AI Updated</span>
+                <span id="aiUpdatedPill" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">AI Updated</span>
               </h2>
               <p class="text-xs text-slate-500 dark:text-slate-400">
-                Checking off a meal or gym toggle immediately updates macros AND auto-syncs Page 3 (Daily Tracker).
+                Checking off meals or gym completion updates macros and auto-syncs Page 3.
               </p>
             </div>
             <div class="flex items-center gap-2">
-              <label for="activeDateSelect" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Tracker Date:</label>
-              <select id="activeDateSelect" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none"></select>
+              <label for="activeDateSelect" class="text-xs font-semibold text-slate-500">Tracker Date:</label>
+              <select id="activeDateSelect" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs sm:text-sm font-semibold"></select>
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-            <!-- Target Calories -->
             <div class="md:col-span-5 space-y-1.5">
               <div class="flex items-center justify-between">
-                <label for="targetCaloriesNum" class="text-xs font-semibold text-slate-700 dark:text-slate-300">Target Calories (kcal)</label>
-                <input type="number" id="targetCaloriesNum" min="1600" max="3500" step="10" value="2180" class="w-24 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-bold text-right focus:ring-2 focus:ring-emerald-500 outline-none" />
+                <label for="targetCaloriesNum" class="text-xs font-semibold">Target Calories (kcal)</label>
+                <input type="number" id="targetCaloriesNum" min="1600" max="3500" step="10" value="2180" class="w-24 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-bold text-right" />
               </div>
-              <input type="range" id="targetCaloriesSlider" min="1600" max="3500" step="10" value="2180" class="w-full accent-emerald-500 cursor-pointer" />
+              <input type="range" id="targetCaloriesSlider" min="1600" max="3500" step="10" value="2180" class="w-full accent-emerald-500" />
             </div>
 
-            <!-- Meal Cuisine -->
             <div class="md:col-span-4 space-y-1.5">
-              <label for="cuisineSelect" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Meal Cuisine</label>
-              <select id="cuisineSelect" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none">
+              <label for="cuisineSelect" class="block text-xs font-semibold">Meal Cuisine</label>
+              <select id="cuisineSelect" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm font-semibold">
                 <option value="Indian Non-Veg" selected>Indian Non-Veg</option>
                 <option value="Indian Veg">Indian Veg</option>
                 <option value="High-Protein Jain">High-Protein Jain</option>
@@ -160,527 +149,417 @@
               </select>
             </div>
 
-            <!-- Generate Button -->
             <div class="md:col-span-3">
-              <button id="generateMealPlanBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-500/15 transition active:scale-[0.99]">
+              <button id="generateMealPlanBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold shadow-md">
                 <i data-lucide="sparkles" class="w-4 h-4"></i>
-                <span>Generate Meal Plan with Gemini</span>
+                <span>Generate with Gemini</span>
               </button>
             </div>
           </div>
 
           <div id="mealGenStatus" class="hidden text-xs font-medium text-indigo-600 dark:text-indigo-300 flex items-center gap-2">
             <span class="w-3.5 h-3.5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></span>
-            <span>Designing 6 timed meals with Gemini AI...</span>
+            <span>Generating meal plan...</span>
           </div>
         </div>
 
-        <!-- Live Macro Progress Bars -->
+        <!-- Macro Bars -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
-            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
-              <span class="text-slate-500 dark:text-slate-400">Calories Done</span>
-              <span><strong id="p1CalDone">0</strong> / <span id="p1CalTarget">2,180</span> kcal</span>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span class="text-slate-500">Calories</span>
+              <span><strong id="p1CalDone">0</strong> / <span id="p1CalTarget">2180</span></span>
             </div>
             <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-              <div id="p1CalBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style="width:0%"></div>
+              <div id="p1CalBar" class="h-full bg-emerald-500 transition-all" style="width:0%"></div>
             </div>
           </div>
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
-            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
-              <span class="text-slate-500 dark:text-slate-400">Protein Done</span>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span class="text-slate-500">Protein</span>
               <span><strong id="p1ProtDone">0</strong> / <span id="p1ProtTarget">194</span>g</span>
             </div>
             <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-              <div id="p1ProtBar" class="h-full bg-indigo-500 transition-all duration-300" style="width:0%"></div>
+              <div id="p1ProtBar" class="h-full bg-indigo-500 transition-all" style="width:0%"></div>
             </div>
           </div>
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
-            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
-              <span class="text-slate-500 dark:text-slate-400">Carbs Done</span>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span class="text-slate-500">Carbs</span>
               <span><strong id="p1CarbDone">0</strong> / <span id="p1CarbTarget">219</span>g</span>
             </div>
             <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-              <div id="p1CarbBar" class="h-full bg-amber-500 transition-all duration-300" style="width:0%"></div>
+              <div id="p1CarbBar" class="h-full bg-amber-500 transition-all" style="width:0%"></div>
             </div>
           </div>
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
-            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
-              <span class="text-slate-500 dark:text-slate-400">Fat Done</span>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span class="text-slate-500">Fat</span>
               <span><strong id="p1FatDone">0</strong> / <span id="p1FatTarget">59</span>g</span>
             </div>
             <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-              <div id="p1FatBar" class="h-full bg-rose-500 transition-all duration-300" style="width:0%"></div>
+              <div id="p1FatBar" class="h-full bg-rose-500 transition-all" style="width:0%"></div>
             </div>
           </div>
         </div>
 
-        <!-- Auto-Sync Banner + Gym Toggle -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/70">
-          <div class="flex items-center gap-2.5 text-xs">
-            <i data-lucide="refresh-cw" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
-            <div>
-              <span class="font-bold text-emerald-900 dark:text-emerald-200">Adherence: <span id="p1Adherence">0%</span></span>
-              <span id="p1SyncBadge" class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-600 text-white">Auto-synced from Today's Plan</span>
-            </div>
-          </div>
-          <label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">
-            <input type="checkbox" id="todayGymCompletedCheckbox" class="w-4 h-4 rounded accent-indigo-600 cursor-pointer" />
-            <span>Gym Completed Today (Y/N)</span>
-          </label>
-        </div>
-
-        <!-- 6 Timed Meals + Gym Timeline -->
-        <div id="mealsTimeline" class="space-y-3 relative before:absolute before:left-[1.3rem] before:top-4 before:bottom-4 before:w-px before:bg-slate-200 dark:before:bg-slate-800"></div>
+        <div id="mealTimelineList" class="space-y-3"></div>
       </section>
 
-      <!-- ==================== PAGE 2: GYM SPLIT ==================== -->
+      <!-- TAB 2: GYM SPLIT -->
       <section id="panel-gym" class="tab-panel hidden p-4 sm:p-6 space-y-5">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white">5-Day Strength + LISS Split &amp; 2 Active Recovery Days</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Check off exercises as you train and use the rest timer between sets.</p>
-          </div>
-
-          <!-- Rest Timer -->
-          <div class="flex flex-wrap items-center gap-2 p-2 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
-            <i data-lucide="timer" class="w-4 h-4 text-emerald-500 ml-1"></i>
-            <span id="restTimerDisplay" class="font-mono font-bold text-sm w-12 text-center">00:00</span>
-            <button data-sec="60" class="rest-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 hover:bg-emerald-500 hover:text-white transition">60s</button>
-            <button data-sec="90" class="rest-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 hover:bg-emerald-500 hover:text-white transition">90s</button>
-            <button data-sec="120" class="rest-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 hover:bg-emerald-500 hover:text-white transition">120s</button>
-            <button id="restStopBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-500 hover:bg-rose-500/10 transition">Stop</button>
-          </div>
-        </div>
-
-        <div id="gymDayPills" class="flex flex-wrap gap-2"></div>
-        <div id="gymWorkoutCard" class="bg-slate-50 dark:bg-slate-950/60 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3"></div>
-      </section>
-
-      <!-- ==================== PAGE 3: DAILY TRACKER (14-DAY AUTO-SYNC) ==================== -->
-      <section id="panel-tracker" class="tab-panel hidden p-4 sm:p-6 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white">14-Day Daily Tracker (Mon Dec 21, 2026 – Sun Jan 3, 2027)</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">
-              Calories, macros, adherence %, and Gym Y/N auto-update from Page 1. Edit Weight, Water, Steps, Sleep, Energy, or Notes inline.
-            </p>
+            <h2 class="text-lg font-bold">Weekly Gym Split &amp; LISS Cardio</h2>
+            <p class="text-xs text-slate-500">5-day strength + LISS plus 2 active recovery days.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button data-timer="60" class="timer-preset px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800">60s</button>
+            <button data-timer="90" class="timer-preset px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800">90s</button>
+            <button data-timer="120" class="timer-preset px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800">120s</button>
+            <button id="timerToggleBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">Rest: 01:30</button>
+          </div>
+        </div>
+        <div id="gymDayPills" class="flex gap-2 overflow-x-auto pb-1"></div>
+        <div id="gymExercisesList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB 3: DAILY TRACKER -->
+      <section id="panel-tracker" class="tab-panel hidden p-4 sm:p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold">2027 Daily Tracker (Synced from CSV)</h2>
+            <p id="trackerRangeInfo" class="text-xs text-slate-500">Loading 2027 rows...</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button id="pushWebhookBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
-              <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
-              Push to Apps Script
+            <button id="resetCacheResyncBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
+              Reset Cache &amp; Re-Sync
             </button>
-            <button id="exportTrackerCsvBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <button id="pushWebhookBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white">
+              Push Active Day to Sheet
+            </button>
+            <button id="exportCsvBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
               Export CSV
             </button>
           </div>
         </div>
 
-        <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 custom-scroll">
-          <table class="w-full text-left text-xs whitespace-nowrap">
-            <thead class="bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 uppercase tracking-wider">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <div class="text-[11px] text-slate-500">Avg Weight</div>
+            <div id="kpiAvgWeight" class="text-lg font-extrabold">—</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <div class="text-[11px] text-slate-500">Avg Steps</div>
+            <div id="kpiAvgSteps" class="text-lg font-extrabold">—</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <div class="text-[11px] text-slate-500">Workouts Done</div>
+            <div id="kpiWorkouts" class="text-lg font-extrabold">0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <div class="text-[11px] text-slate-500">Avg Meal Adherence</div>
+            <div id="kpiAdherence" class="text-lg font-extrabold">—</div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto custom-scroll border border-slate-200 dark:border-slate-800 rounded-xl max-h-[520px]">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="sticky top-0 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
               <tr>
-                <th class="px-3 py-2.5">Date</th>
-                <th class="px-3 py-2.5">Sync Status</th>
-                <th class="px-3 py-2.5">Weight (kg)</th>
-                <th class="px-3 py-2.5">Kcal</th>
-                <th class="px-3 py-2.5">P/C/F (g)</th>
-                <th class="px-3 py-2.5">Adherence</th>
-                <th class="px-3 py-2.5">Gym</th>
-                <th class="px-3 py-2.5">Water (L)</th>
-                <th class="px-3 py-2.5">Steps</th>
-                <th class="px-3 py-2.5">Sleep (h)</th>
-                <th class="px-3 py-2.5">Energy</th>
-                <th class="px-3 py-2.5">Notes</th>
+                <th class="p-2.5">Date</th>
+                <th class="p-2.5">Day</th>
+                <th class="p-2.5">Weight</th>
+                <th class="p-2.5">Calories</th>
+                <th class="p-2.5">Protein</th>
+                <th class="p-2.5">Carbs</th>
+                <th class="p-2.5">Fat</th>
+                <th class="p-2.5">Water (L)</th>
+                <th class="p-2.5">Steps</th>
+                <th class="p-2.5">Adherence %</th>
+                <th class="p-2.5">Gym</th>
+                <th class="p-2.5">Notes</th>
               </tr>
             </thead>
-            <tbody id="trackerTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-900"></tbody>
+            <tbody id="trackerTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- ==================== PAGE 4: AI WEEKLY REVIEW ==================== -->
-      <section id="panel-ai" class="tab-panel hidden p-4 sm:p-6 space-y-6">
-        <div class="rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-indigo-950 via-slate-900 to-emerald-950 text-white border border-indigo-500/30 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-[11px] font-semibold">
-              <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>
-              Sunday Night Coach • Uses Past 7 Days from Page 3
-            </span>
-            <h2 class="text-xl font-extrabold">Analyze Last Week &amp; Update Next Week Plan</h2>
-            <p class="text-xs sm:text-sm text-slate-300 max-w-2xl">
-              Sends your past 7 logged days from Page 3 to Gemini AI, computes structured calorie/macro/gym tweaks, and lets you apply them directly to Page 1 &amp; Page 2.
-            </p>
+      <!-- TAB 4: AI WEEKLY REVIEW -->
+      <section id="panel-ai" class="tab-panel hidden p-4 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold">Gemini Weekly Coach</h2>
+            <p class="text-xs text-slate-500">Analyze logged rows and update next week's meal &amp; gym targets.</p>
           </div>
-          <button id="analyzeWeekBtn" type="button" class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-indigo-500 hover:from-emerald-400 hover:to-indigo-400 text-white font-bold text-sm shadow-lg transition active:scale-95">
-            <i data-lucide="sparkles" class="w-5 h-5"></i>
-            <span>Analyze Last Week &amp; Update Next Week Plan</span>
+          <button id="analyzeWeekBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Analyze Last Week &amp; Update Plan</span>
           </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
-            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Weight Trend (kg)</div>
-            <div class="h-32"><canvas id="chartWeight"></canvas></div>
-          </div>
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
-            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Calories Eaten Trend</div>
-            <div class="h-32"><canvas id="chartCalories"></canvas></div>
-          </div>
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
-            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Meal Adherence (%)</div>
-            <div class="h-32"><canvas id="chartAdherence"></canvas></div>
-          </div>
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <canvas id="trendChart" height="110"></canvas>
         </div>
 
-        <div id="aiReviewLoading" class="hidden p-8 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-indigo-500/30 text-center space-y-2">
-          <div class="w-9 h-9 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p class="text-sm font-bold">Gemini AI is reviewing your past 7 days...</p>
+        <div id="aiReviewOutput" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm whitespace-pre-wrap">
+          Click "Analyze Last Week &amp; Update Plan" to generate your weekly review.
         </div>
-
-        <div id="aiReviewOutput" class="hidden space-y-4"></div>
       </section>
+
     </div>
   </main>
 
-  <!-- ==================== MODALS ==================== -->
-  <!-- Google Sheets Backend Modal -->
-  <div id="sheetsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold flex items-center gap-2"><i data-lucide="sheet" class="w-5 h-5 text-emerald-500"></i> Google Sheets Backend Config</h3>
-        <button data-close="sheetsModal" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+  <!-- Sheets Modal -->
+  <div id="sheetsModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-5 space-y-4 border border-slate-200 dark:border-slate-800">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base">Google Sheets Backend</h3>
+        <button id="closeSheetsModalBtn" class="text-slate-500">✕</button>
       </div>
       <div class="space-y-3 text-xs">
         <div>
-          <label class="block font-semibold mb-1">Published CSV URL (Read / Pull)</label>
-          <div class="flex gap-2">
-            <input type="url" id="csvUrlInput" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv" class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 outline-none focus:ring-2 focus:ring-emerald-500" />
-            <button id="pullCsvBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Pull</button>
-          </div>
+          <label class="block font-semibold mb-1">Published CSV URL (Read)</label>
+          <input id="csvUrlInput" type="url" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-2.5" />
         </div>
         <div>
-          <label class="block font-semibold mb-1">Apps Script Webhook URL (2-Way POST Sync)</label>
-          <input type="url" id="webhookUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label class="block font-semibold mb-1">Apps Script Webhook URL (2-Way Write)</label>
+          <input id="webhookUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-2.5" />
         </div>
-        <button id="saveSheetsConfigBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white font-bold hover:opacity-95 transition">Save Backend Config</button>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="saveSheetsConfigBtn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Save &amp; Sync CSV</button>
       </div>
     </div>
   </div>
 
-  <!-- Gemini API Key Modal -->
-  <div id="geminiModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold flex items-center gap-2"><i data-lucide="key-round" class="w-5 h-5 text-indigo-500"></i> Gemini API Key</h3>
-        <button data-close="geminiModal" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+  <!-- Gemini Key Modal -->
+  <div id="geminiModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 border border-slate-200 dark:border-slate-800">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base">Gemini API Key</h3>
+        <button id="closeGeminiModalBtn" class="text-slate-500">✕</button>
       </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400">Stored locally in your browser (<code class="px-1 rounded bg-slate-100 dark:bg-slate-800">localStorage</code>). Leave blank to use built-in structured fallback logic.</p>
-      <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-xs font-mono outline-none focus:ring-2 focus:ring-indigo-500" />
-      <div class="flex gap-2">
-        <button id="saveGeminiKeyBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Save Key</button>
-        <button id="clearGeminiKeyBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Clear</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- PWA Setup Modal -->
-  <div id="pwaModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto custom-scroll">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold flex items-center gap-2"><i data-lucide="smartphone" class="w-5 h-5 text-sky-500"></i> PWA Manifest &amp; Service Worker Notes</h3>
-        <button data-close="pwaModal" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <div class="space-y-3 text-xs text-slate-600 dark:text-slate-300">
-        <div>
-          <p class="font-bold text-slate-900 dark:text-white mb-1">1. manifest.json</p>
-          <pre class="p-3 rounded-xl bg-slate-950 text-emerald-300 font-mono overflow-x-auto">{
-  "name": "Daily Fitness & Meal Planner",
-  "short_name": "Fitness PWA",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#020617",
-  "theme_color": "#059669"
-}</pre>
-        </div>
-        <div>
-          <p class="font-bold text-slate-900 dark:text-white mb-1">2. sw.js (Offline Shell Cache)</p>
-          <pre class="p-3 rounded-xl bg-slate-950 text-indigo-300 font-mono overflow-x-auto">const CACHE = 'fitness-pwa-v1';
-self.addEventListener('install', e => e.waitUntil(
-  caches.open(CACHE).then(c => c.addAll(['./', './index.html']))
-));
-self.addEventListener('fetch', e => e.respondWith(
-  caches.match(e.request).then(r => r || fetch(e.request))
-));</pre>
-        </div>
+      <input id="geminiKeyInput" type="password" placeholder="AIza..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-2.5 text-xs" />
+      <div class="flex justify-end gap-2">
+        <button id="saveGeminiKeyBtn" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Save Key</button>
       </div>
     </div>
   </div>
 
   <script>
-    // ==================== SAFE JSON PARSER ====================
-    function safeParseJson(raw, fallback = null) {
-      if (!raw || typeof raw !== 'string') return fallback;
-      const cleaned = raw.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
-      try {
-        return JSON.parse(cleaned);
-      } catch (_) {
-        const match = cleaned.match(/\{[\s\S]*\}/);
-        if (match) {
-          try { return JSON.parse(match[0]); } catch (__) { return fallback; }
-        }
-        return fallback;
-      }
-    }
+    const DEFAULT_CSV_URL =
+      'https://docs.google.com/spreadsheets/d/e/2PACX-1vQtI0hlly4dgjU5CJpTxZoKYGgO32tkb8nNOxHf5kVuWWbl4rk9eRpFLXmfw_d6-hT8fAbOAaF5u73n/pub?gid=0&single=true&output=csv';
 
-    // ==================== CUISINE TEMPLATES (FALLBACK) ====================
-    const CUISINE_TEMPLATES = {
-      'Indian Non-Veg': [
-        { time: '8:00 AM', name: 'Meal 1: Breakfast', desc: 'Masala oats (50g raw) + 3 egg whites + 1 whole egg + mint chutney', ratio: 0.20, pRatio: 0.18, cRatio: 0.20, fRatio: 0.22 },
-        { time: '11:00 AM', name: 'Meal 2: Mid-Morning', desc: 'Whey protein shake in water + 1 apple + 8 soaked almonds', ratio: 0.13, pRatio: 0.15, cRatio: 0.12, fRatio: 0.11 },
-        { time: '1:30 PM', name: 'Meal 3: Lunch', desc: 'Tandoori/grilled chicken breast (150g raw) + jeera rice/roti + cucumber raita', ratio: 0.23, pRatio: 0.24, cRatio: 0.25, fRatio: 0.20 },
-        { time: '4:30 PM', name: 'Meal 4: Pre-Workout', desc: 'Black coffee + 2 rice cakes or 1 banana', ratio: 0.10, pRatio: 0.04, cRatio: 0.15, fRatio: 0.08 },
-        { time: '6:30 PM', name: 'Meal 5: Post-Workout', desc: '1.5 scoops whey isolate + dates or honey-lemon electrolyte drink', ratio: 0.14, pRatio: 0.19, cRatio: 0.14, fRatio: 0.05 },
-        { time: '8:30 PM', name: 'Meal 6: Dinner', desc: 'Grilled fish/chicken curry (light oil) + palak/salad + 1 phulka', ratio: 0.20, pRatio: 0.20, cRatio: 0.14, fRatio: 0.34 }
-      ],
-      'Indian Veg': [
-        { time: '8:00 AM', name: 'Meal 1: Breakfast', desc: 'Moong dal chilla / oats upma + hung curd', ratio: 0.20, pRatio: 0.17, cRatio: 0.22, fRatio: 0.20 },
-        { time: '11:00 AM', name: 'Meal 2: Mid-Morning', desc: 'Plant/whey protein + roasted chana + walnuts', ratio: 0.13, pRatio: 0.16, cRatio: 0.12, fRatio: 0.14 },
-        { time: '1:30 PM', name: 'Meal 3: Lunch', desc: 'Low-fat paneer bhurji + dal tadka + 2 rotis + kachumber salad', ratio: 0.24, pRatio: 0.24, cRatio: 0.24, fRatio: 0.23 },
-        { time: '4:30 PM', name: 'Meal 4: Pre-Workout', desc: 'Filter coffee (no sugar) + 1 banana', ratio: 0.09, pRatio: 0.04, cRatio: 0.15, fRatio: 0.05 },
-        { time: '6:30 PM', name: 'Meal 5: Post-Workout', desc: 'Protein shake + 30g puffed rice (murmura)', ratio: 0.14, pRatio: 0.18, cRatio: 0.13, fRatio: 0.06 },
-        { time: '8:30 PM', name: 'Meal 6: Dinner', desc: 'Soya chunks stir-fry + sautéed veggies + 1 roti', ratio: 0.20, pRatio: 0.21, cRatio: 0.14, fRatio: 0.32 }
-      ],
-      'High-Protein Jain': [
-        { time: '8:00 AM', name: 'Meal 1: Breakfast', desc: 'Jain poha with peanuts + Greek yogurt/curd', ratio: 0.20, pRatio: 0.16, cRatio: 0.22, fRatio: 0.22 },
-        { time: '11:00 AM', name: 'Meal 2: Mid-Morning', desc: 'Whey/plant protein + almonds', ratio: 0.13, pRatio: 0.17, cRatio: 0.10, fRatio: 0.14 },
-        { time: '1:30 PM', name: 'Meal 3: Lunch', desc: 'Paneer tikka + moong dal + 2 rotis (no root veggies)', ratio: 0.24, pRatio: 0.24, cRatio: 0.24, fRatio: 0.22 },
-        { time: '4:30 PM', name: 'Meal 4: Pre-Workout', desc: 'Green tea + 2 rice cakes', ratio: 0.09, pRatio: 0.04, cRatio: 0.16, fRatio: 0.05 },
-        { time: '6:30 PM', name: 'Meal 5: Post-Workout', desc: 'Protein isolate + fruit bowl', ratio: 0.14, pRatio: 0.19, cRatio: 0.14, fRatio: 0.05 },
-        { time: '8:30 PM', name: 'Meal 6: Dinner', desc: 'Tofu/paneer bell-pepper stir-fry + 1 roti', ratio: 0.20, pRatio: 0.20, cRatio: 0.14, fRatio: 0.32 }
-      ],
-      'Mediterranean': [
-        { time: '8:00 AM', name: 'Meal 1: Breakfast', desc: 'Greek yogurt bowl + olive oil drizzle + berries + walnuts', ratio: 0.20, pRatio: 0.18, cRatio: 0.19, fRatio: 0.24 },
-        { time: '11:00 AM', name: 'Meal 2: Mid-Morning', desc: 'Hummus + cucumber/carrot sticks + whey', ratio: 0.13, pRatio: 0.15, cRatio: 0.12, fRatio: 0.13 },
-        { time: '1:30 PM', name: 'Meal 3: Lunch', desc: 'Lemon herb chicken/chickpeas + quinoa + feta salad', ratio: 0.24, pRatio: 0.24, cRatio: 0.25, fRatio: 0.21 },
-        { time: '4:30 PM', name: 'Meal 4: Pre-Workout', desc: 'Espresso + dates', ratio: 0.09, pRatio: 0.04, cRatio: 0.16, fRatio: 0.05 },
-        { time: '6:30 PM', name: 'Meal 5: Post-Workout', desc: 'Whey shake + sourdough toast', ratio: 0.14, pRatio: 0.18, cRatio: 0.14, fRatio: 0.06 },
-        { time: '8:30 PM', name: 'Meal 6: Dinner', desc: 'Baked salmon/cod + roasted zucchini + olive oil', ratio: 0.20, pRatio: 0.21, cRatio: 0.14, fRatio: 0.31 }
-      ],
-      'Keto/Low-Carb': [
-        { time: '8:00 AM', name: 'Meal 1: Breakfast', desc: '3 whole eggs + avocado + spinach in butter', ratio: 0.21, pRatio: 0.19, cRatio: 0.12, fRatio: 0.26 },
-        { time: '11:00 AM', name: 'Meal 2: Mid-Morning', desc: 'Whey isolate + macadamia nuts', ratio: 0.13, pRatio: 0.17, cRatio: 0.10, fRatio: 0.15 },
-        { time: '1:30 PM', name: 'Meal 3: Lunch', desc: 'Grilled chicken thighs + cauliflower rice + olive oil', ratio: 0.24, pRatio: 0.24, cRatio: 0.22, fRatio: 0.23 },
-        { time: '4:30 PM', name: 'Meal 4: Pre-Workout', desc: 'Black coffee + MCT oil (5ml)', ratio: 0.08, pRatio: 0.02, cRatio: 0.08, fRatio: 0.12 },
-        { time: '6:30 PM', name: 'Meal 5: Post-Workout', desc: 'Clear whey protein + electrolytes', ratio: 0.12, pRatio: 0.18, cRatio: 0.16, fRatio: 0.04 },
-        { time: '8:30 PM', name: 'Meal 6: Dinner', desc: 'Paneer/steak + asparagus + pesto', ratio: 0.22, pRatio: 0.20, cRatio: 0.32, fRatio: 0.20 }
-      ],
-      'Balanced Global': [
-        { time: '8:00 AM', name: 'Meal 1: Breakfast', desc: 'Rolled oats + eggs + berries', ratio: 0.20, pRatio: 0.17, cRatio: 0.21, fRatio: 0.21 },
-        { time: '11:00 AM', name: 'Meal 2: Mid-Morning', desc: 'Whey protein + banana + almonds', ratio: 0.13, pRatio: 0.15, cRatio: 0.13, fRatio: 0.12 },
-        { time: '1:30 PM', name: 'Meal 3: Lunch', desc: 'Lean protein + jasmine rice + broccoli', ratio: 0.24, pRatio: 0.24, cRatio: 0.25, fRatio: 0.20 },
-        { time: '4:30 PM', name: 'Meal 4: Pre-Workout', desc: 'Coffee + rice cakes', ratio: 0.09, pRatio: 0.04, cRatio: 0.15, fRatio: 0.07 },
-        { time: '6:30 PM', name: 'Meal 5: Post-Workout', desc: 'Whey shake + fast carbs', ratio: 0.14, pRatio: 0.19, cRatio: 0.14, fRatio: 0.05 },
-        { time: '8:30 PM', name: 'Meal 6: Dinner', desc: 'Lean protein + sweet potato + greens', ratio: 0.20, pRatio: 0.21, cRatio: 0.12, fRatio: 0.35 }
-      ]
+    const STORAGE_KEYS = {
+      rows: 'fitness_tracker_rows_2027_v1',
+      meals: 'fitness_meals_v1',
+      checks: 'fitness_meal_checks_v1',
+      gymChecks: 'fitness_gym_checks_v1',
+      csvUrl: 'fitness_csv_url_v1',
+      webhookUrl: 'fitness_webhook_url_v1',
+      geminiKey: 'fitness_gemini_key_v1',
+      syncedAt: 'fitness_synced_at_v1',
+      activeDate: 'fitness_active_date_v1'
     };
 
-    function buildMealsFromTemplate(cuisine, targetKcal) {
-      const tpl = CUISINE_TEMPLATES[cuisine] || CUISINE_TEMPLATES['Indian Non-Veg'];
-      const targetP = Math.round((targetKcal * 0.35) / 4);
-      const targetC = Math.round((targetKcal * 0.40) / 4);
-      const targetF = Math.round((targetKcal * 0.25) / 9);
-      return tpl.map((m, idx) => ({
-        id: `meal_${idx + 1}`,
-        time: m.time,
-        name: m.name,
-        desc: m.desc,
-        kcal: Math.round(targetKcal * m.ratio),
-        p: Math.max(4, Math.round(targetP * m.pRatio)),
-        c: Math.max(5, Math.round(targetC * m.cRatio)),
-        f: Math.max(2, Math.round(targetF * m.fRatio))
-      }));
-    }
+    const DEFAULT_MEALS = [
+      { id: 'm1', time: '7:30 AM', name: 'Breakfast', items: '3 whole eggs + egg whites, 60g oats, berries', protein: 40, carbs: 48, fat: 18, calories: 514 },
+      { id: 'm2', time: '10:30 AM', name: 'Mid-Morning', items: 'Greek yogurt, chia seeds, apple', protein: 23, carbs: 31, fat: 5, calories: 261 },
+      { id: 'm3', time: '1:00 PM', name: 'Lunch', items: 'Chicken breast / fish, rice, veggies, olive oil', protein: 45, carbs: 46, fat: 13, calories: 481 },
+      { id: 'm4', time: '4:00 PM', name: 'Pre-Workout', items: 'Whey isolate, banana, rice cakes', protein: 26, carbs: 42, fat: 1, calories: 281 },
+      { id: 'm5', time: '7:30 PM', name: 'Dinner', items: 'Lean meat / salmon, sweet potato, greens', protein: 40, carbs: 45, fat: 14, calories: 466 },
+      { id: 'm6', time: '9:30 PM', name: 'Evening', items: 'Cottage cheese / casein, almonds', protein: 20, carbs: 7, fat: 8, calories: 180 }
+    ];
 
     const GYM_SPLIT = {
-      Mon: { title: 'Upper Body – Strength', cardio: '15 min LISS incline walk', exercises: [
-        { name: 'Incline DB Press', sets: '4x8-10', rest: '90s' },
-        { name: 'Barbell/Machine Row', sets: '4x8-10', rest: '90s' },
-        { name: 'Overhead Shoulder Press', sets: '3x10-12', rest: '90s' },
-        { name: 'Lat Pulldown', sets: '3x10-12', rest: '60s' },
-        { name: 'Bicep Curls + Tricep Pushdowns', sets: '3x12-15', rest: '60s' }
-      ]},
-      Tue: { title: 'Lower Body – Quad Focus', cardio: '10 min incline walk', exercises: [
-        { name: 'Barbell/Hack Squat', sets: '4x8-10', rest: '120s' },
-        { name: 'Walking Lunges', sets: '3x12/leg', rest: '90s' },
-        { name: 'Leg Press', sets: '3x10-12', rest: '90s' },
-        { name: 'Leg Extensions', sets: '3x12-15', rest: '60s' },
-        { name: 'Calf Raises', sets: '4x15', rest: '60s' }
-      ]},
-      Wed: { title: 'Active Recovery / Cardio', cardio: '30–40 min brisk LISS', exercises: [
-        { name: 'Brisk Walking / Incline LISS', sets: '35 min', rest: '—' },
-        { name: 'Mobility & Thoracic Stretch', sets: '15 min', rest: '—' }
-      ]},
-      Thu: { title: 'Push – Chest/Shoulders/Triceps', cardio: '15 min LISS', exercises: [
-        { name: 'Flat DB/Machine Chest Press', sets: '4x8-10', rest: '90s' },
-        { name: 'Seated Cable Flyes', sets: '3x12-15', rest: '60s' },
-        { name: 'DB Lateral Raises', sets: '4x15', rest: '60s' },
-        { name: 'Overhead Tricep Extension', sets: '3x12-15', rest: '60s' }
-      ]},
-      Fri: { title: 'Pull – Back/Rear Delts/Biceps', cardio: '15 min LISS', exercises: [
-        { name: 'Pull-Ups / Neutral Lat Pulldown', sets: '4x8-10', rest: '90s' },
-        { name: 'Chest-Supported Row', sets: '3x10-12', rest: '90s' },
-        { name: 'Face Pulls', sets: '3x15', rest: '60s' },
-        { name: 'Hammer Curls', sets: '3x12', rest: '60s' }
-      ]},
-      Sat: { title: 'Lower Body – Posterior Chain', cardio: '10 min easy walk', exercises: [
-        { name: 'Romanian Deadlift', sets: '4x8-10', rest: '120s' },
-        { name: 'Seated/Lying Leg Curl', sets: '3x12-15', rest: '60s' },
-        { name: 'Bulgarian Split Squat', sets: '3x10/leg', rest: '90s' },
-        { name: 'Hip Thrusts', sets: '3x12', rest: '90s' }
-      ]},
-      Sun: { title: 'Rest & Weekly AI Review', cardio: 'Light walking', exercises: [
-        { name: 'Meal Prep & Recovery', sets: 'All Day', rest: '—' },
-        { name: 'Run Gemini Weekly Review', sets: '9:00 PM', rest: '—' }
-      ]}
+      Monday: { focus: 'Upper Strength + LISS', items: ['Barbell Bench Press 4×6-8', 'Bent-Over Row 4×8-10', 'Overhead Press 3×8-10', 'Lat Pulldown 3×10-12', '20m Incline Walk'] },
+      Tuesday: { focus: 'Lower Quad + LISS', items: ['Back Squat 4×6-8', 'RDL 3×8-10', 'Leg Press 3×10-12', 'Leg Curl 3×10-12', '15m Zone 2 Bike'] },
+      Wednesday: { focus: 'Active Recovery', items: ['15m Mobility', 'Core Stability 3×45s', '30m Outdoor Walk (8k+ steps)'] },
+      Thursday: { focus: 'Push + LISS', items: ['Incline DB Press 4×8-10', 'Chest Fly 3×12-15', 'Lateral Raise 4×12-15', 'Tricep Ext 3×10-12', '20m Incline Walk'] },
+      Friday: { focus: 'Pull + LISS', items: ['Pull-Ups 4×6-10', 'Cable Row 4×10-12', 'Face Pulls 3×15', 'Incline Curl 3×10-12', '20m Elliptical'] },
+      Saturday: { focus: 'Legs Posterior + LISS', items: ['Bulgarian Split Squat 3×8-10', 'Hack Squat 3×10-12', 'Seated Leg Curl 3×12-15', 'Calf Raise 4×15', '15m Incline Walk'] },
+      Sunday: { focus: 'Rest & AI Review', items: ['Foam Rolling 15m', 'Meal Prep', 'Sunday 9 PM AI Check-In'] }
     };
 
-    function create14DayTracker() {
-      const start = new Date(2026, 11, 21); // Mon Dec 21, 2026
+    let state = {
+      rows: [],
+      meals: JSON.parse(localStorage.getItem(STORAGE_KEYS.meals) || 'null') || DEFAULT_MEALS,
+      checks: JSON.parse(localStorage.getItem(STORAGE_KEYS.checks) || '{}'),
+      gymChecks: JSON.parse(localStorage.getItem(STORAGE_KEYS.gymChecks) || '{}'),
+      csvUrl: localStorage.getItem(STORAGE_KEYS.csvUrl) || DEFAULT_CSV_URL,
+      webhookUrl: localStorage.getItem(STORAGE_KEYS.webhookUrl) || '',
+      geminiKey: localStorage.getItem(STORAGE_KEYS.geminiKey) || '',
+      activeDate: localStorage.getItem(STORAGE_KEYS.activeDate) || '2027-01-04',
+      selectedGymDay: 'Monday',
+      chart: null
+    };
+
+    function toast(msg) {
+      const el = document.createElement('div');
+      el.className = 'px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg border border-slate-700';
+      el.textContent = msg;
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function generate2027FallbackRows() {
       const rows = [];
-      for (let i = 0; i < 14; i++) {
-        const d = new Date(start);
-        d.setDate(start.getDate() + i);
+      const start = new Date('2027-01-04T00:00:00');
+      const end = new Date('2027-12-31T00:00:00');
+      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
         const iso = d.toISOString().slice(0, 10);
-        const dayName = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()];
-        rows.push({
-          date: iso,
-          dayName,
-          syncedFromPage1: false,
-          weight: '',
-          calories: 0,
-          protein: 0,
-          carbs: 0,
-          fat: 0,
-          adherence: 0,
-          gym: 'N',
-          water: 3.0,
-          steps: 0,
-          sleep: 7.5,
-          energy: 7,
-          notes: ''
-        });
+        const dayName = d.toLocaleDateString('en-US', { weekday: 'long' });
+        rows.push({ date: iso, day: dayName, weight: '', calories: '', protein: '', carbs: '', fat: '', water: '', steps: '', adherence: '', gym: '', notes: '' });
       }
       return rows;
     }
 
-    // ==================== PERSISTENT STATE ====================
-    const state = {
-      targetCalories: Number(localStorage.getItem('fp_target_kcal') || 2180),
-      cuisine: localStorage.getItem('fp_cuisine') || 'Indian Non-Veg',
-      geminiKey: localStorage.getItem('fp_gemini_key') || '',
-      csvUrl: localStorage.getItem('fp_csv_url') || '',
-      webhookUrl: localStorage.getItem('fp_webhook_url') || '',
-      meals: JSON.parse(localStorage.getItem('fp_meals') || 'null') || buildMealsFromTemplate('Indian Non-Veg', 2180),
-      tracker: JSON.parse(localStorage.getItem('fp_tracker') || 'null') || create14DayTracker(),
-      dayChecks: JSON.parse(localStorage.getItem('fp_day_checks') || '{}'), // { [date]: { [mealId]: bool, gym: bool } }
-      gymChecks: JSON.parse(localStorage.getItem('fp_gym_checks') || '{}'),
-      aiUpdated: localStorage.getItem('fp_ai_updated') === 'true',
-      lastAiReview: JSON.parse(localStorage.getItem('fp_last_ai_review') || 'null')
-    };
-
-    let activeDate = state.tracker[0].date;
-    let selectedGymDay = 'Mon';
-
-    function persist() {
-      localStorage.setItem('fp_target_kcal', String(state.targetCalories));
-      localStorage.setItem('fp_cuisine', state.cuisine);
-      localStorage.setItem('fp_gemini_key', state.geminiKey);
-      localStorage.setItem('fp_csv_url', state.csvUrl);
-      localStorage.setItem('fp_webhook_url', state.webhookUrl);
-      localStorage.setItem('fp_meals', JSON.stringify(state.meals));
-      localStorage.setItem('fp_tracker', JSON.stringify(state.tracker));
-      localStorage.setItem('fp_day_checks', JSON.stringify(state.dayChecks));
-      localStorage.setItem('fp_gym_checks', JSON.stringify(state.gymChecks));
-      localStorage.setItem('fp_ai_updated', String(state.aiUpdated));
-      localStorage.setItem('fp_last_ai_review', JSON.stringify(state.lastAiReview));
+    function parseCsvRows(text) {
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (ch === '"' && inQuotes && next === '"') { cell += '"'; i++; }
+        else if (ch === '"') inQuotes = !inQuotes;
+        else if (ch === ',' && !inQuotes) { row.push(cell.trim()); cell = ''; }
+        else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cell.trim());
+          if (row.some(v => v !== '')) rows.push(row);
+          row = []; cell = '';
+        } else cell += ch;
+      }
+      if (cell.length || row.length) {
+        row.push(cell.trim());
+        if (row.some(v => v !== '')) rows.push(row);
+      }
+      return rows;
     }
 
-    function showToast(msg, type = 'success') {
-      const box = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-indigo-600' : 'bg-emerald-600';
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-semibold text-white transition-all duration-300 ${bg}`;
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 2800);
+    function trackerRowsFromCsv(csvText) {
+      const matrix = parseCsvRows(csvText);
+      const headerIdx = matrix.findIndex(r => r.some(c => c.toLowerCase() === 'date'));
+      if (headerIdx === -1) throw new Error('Date header not found');
+      const h = matrix[headerIdx].map(x => x.toLowerCase());
+      const idx = (k) => h.findIndex(x => x.includes(k));
+      const parsed = [];
+      for (let i = headerIdx + 1; i < matrix.length; i++) {
+        const r = matrix[i];
+        const dateVal = (r[idx('date')] || '').trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) continue;
+        parsed.push({
+          date: dateVal,
+          day: r[idx('day')] || '',
+          weight: r[idx('weight')] || '',
+          calories: r[idx('calories')] || '',
+          protein: r[idx('protein')] || '',
+          carbs: r[idx('carbs')] || '',
+          fat: r[idx('fat')] || '',
+          water: r[idx('water')] || '',
+          steps: r[idx('steps')] || '',
+          adherence: r[idx('adherence')] || '',
+          gym: r[idx('gym')] || '',
+          notes: r[idx('notes')] || ''
+        });
+      }
+      if (!parsed.length) throw new Error('No YYYY-MM-DD rows found');
+      return parsed;
     }
 
-    // ==================== AUTO-SYNC PAGE 1 -> PAGE 3 ====================
-    function ensureDayChecks(dateStr) {
-      if (!state.dayChecks[dateStr]) state.dayChecks[dateStr] = { gym: false };
-      return state.dayChecks[dateStr];
+    async function syncCsv({ resetLocal = false } = {}) {
+      if (resetLocal) {
+        localStorage.removeItem(STORAGE_KEYS.rows);
+        localStorage.removeItem(STORAGE_KEYS.checks);
+        state.checks = {};
+      }
+      const sep = state.csvUrl.includes('?') ? '&' : '?';
+      const url = `${state.csvUrl}${sep}_cb=${Date.now()}`;
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = trackerRowsFromCsv(await res.text());
+        state.rows = rows;
+        localStorage.setItem(STORAGE_KEYS.rows, JSON.stringify(rows));
+        localStorage.setItem(STORAGE_KEYS.syncedAt, new Date().toISOString());
+        if (!rows.some(r => r.date === state.activeDate)) state.activeDate = rows[0].date;
+        toast(`Synced ${rows.length} rows (${rows[0].date} → ${rows[rows.length - 1].date})`);
+      } catch (err) {
+        const cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.rows) || 'null');
+        state.rows = (Array.isArray(cached) && cached.length && cached[0].date >= '2027-01-01')
+          ? cached
+          : generate2027FallbackRows();
+        toast(`Offline/fallback 2027 rows loaded (${err.message})`);
+      }
+      renderAll();
     }
 
-    function syncPage1ToTracker(dateStr) {
-      const checks = ensureDayChecks(dateStr);
-      const row = state.tracker.find(r => r.date === dateStr);
-      if (!row) return;
-
-      let kcal = 0, p = 0, c = 0, f = 0, doneCount = 0;
+    function syncActiveDayFromMeals() {
+      const dateKey = state.activeDate;
+      const dayChecks = state.checks[dateKey] || {};
+      let cal = 0, p = 0, c = 0, f = 0, doneCount = 0;
       state.meals.forEach(m => {
-        if (checks[m.id]) {
-          kcal += Number(m.kcal) || 0;
-          p += Number(m.p) || 0;
-          c += Number(m.c) || 0;
-          f += Number(m.f) || 0;
+        if (dayChecks[m.id]) {
+          cal += Number(m.calories || 0);
+          p += Number(m.protein || 0);
+          c += Number(m.carbs || 0);
+          f += Number(m.fat || 0);
           doneCount++;
         }
       });
-
-      const adherence = state.meals.length ? Math.round((doneCount / state.meals.length) * 100) : 0;
-      row.calories = kcal;
-      row.protein = p;
-      row.carbs = c;
-      row.fat = f;
-      row.adherence = adherence;
-      row.gym = checks.gym ? 'Y' : 'N';
-      row.syncedFromPage1 = true;
-      persist();
+      const adherence = Math.round((doneCount / Math.max(1, state.meals.length)) * 100);
+      const gymDone = !!state.gymChecks[dateKey];
+      const row = state.rows.find(r => r.date === dateKey);
+      if (row) {
+        row.calories = cal || '';
+        row.protein = p || '';
+        row.carbs = c || '';
+        row.fat = f || '';
+        row.adherence = doneCount ? String(adherence) : '';
+        row.gym = gymDone ? 'Y' : row.gym;
+        localStorage.setItem(STORAGE_KEYS.rows, JSON.stringify(state.rows));
+      }
     }
 
-    // ==================== RENDER PAGE 1 ====================
-    function renderPage1() {
-      document.getElementById('targetCaloriesNum').value = state.targetCalories;
-      document.getElementById('targetCaloriesSlider').value = state.targetCalories;
-      document.getElementById('cuisineSelect').value = state.cuisine;
-      document.getElementById('aiUpdatedPill').classList.toggle('hidden', !state.aiUpdated);
+    function renderToday() {
+      const sel = document.getElementById('activeDateSelect');
+      sel.innerHTML = state.rows.map(r => `<option value="${r.date}" ${r.date === state.activeDate ? 'selected' : ''}>${r.date} (${r.day})</option>`).join('');
 
-      const dateSel = document.getElementById('activeDateSelect');
-      dateSel.innerHTML = state.tracker.map(r => `<option value="${r.date}" ${r.date === activeDate ? 'selected' : ''}>${r.dayName} ${r.date}</option>`).join('');
+      const dayChecks = state.checks[state.activeDate] || {};
+      let doneCal = 0, doneP = 0, doneC = 0, doneF = 0;
+      let targetCal = 0, targetP = 0, targetC = 0, targetF = 0;
 
-      const checks = ensureDayChecks(activeDate);
-      document.getElementById('todayGymCompletedCheckbox').checked = !!checks.gym;
-
-      const targetP = state.meals.reduce((s, m) => s + (Number(m.p) || 0), 0);
-      const targetC = state.meals.reduce((s, m) => s + (Number(m.c) || 0), 0);
-      const targetF = state.meals.reduce((s, m) => s + (Number(m.f) || 0), 0);
-
-      let doneKcal = 0, doneP = 0, doneC = 0, doneF = 0, doneCount = 0;
-      state.meals.forEach(m => {
-        if (checks[m.id]) {
-          doneKcal += Number(m.kcal) || 0;
-          doneP += Number(m.p) || 0;
-          doneC += Number(m.c) || 0;
-          doneF += Number(m.f) || 0;
-          doneCount++;
+      const list = document.getElementById('mealTimelineList');
+      list.innerHTML = state.meals.map(m => {
+        const checked = !!dayChecks[m.id];
+        targetCal += Number(m.calories || 0);
+        targetP += Number(m.protein || 0);
+        targetC += Number(m.carbs || 0);
+        targetF += Number(m.fat || 0);
+        if (checked) {
+          doneCal += Number(m.calories || 0);
+          doneP += Number(m.protein || 0);
+          doneC += Number(m.carbs || 0);
+          doneF += Number(m.fat || 0);
         }
-      });
+        return `
+          <label class="flex items-start gap-3 p-4 rounded-2xl border ${checked ? 'border-emerald-500/60 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/50'} cursor-pointer">
+            <input type="checkbox" data-meal="${m.id}" ${checked ? 'checked' : ''} class="mt-1 w-4 h-4 accent-emerald-600" />
+            <div class="flex-1">
+              <div class="flex justify-between gap-2">
+                <span class="font-bold text-sm">${m.time} • ${m.name}</span>
+                <span class="text-xs font-semibold text-emerald-600">${m.calories} kcal</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${m.items}</p>
+              <p class="text-[11px] text-slate-400 mt-1">P: ${m.protein}g • C: ${m.carbs}g • F: ${m.fat}g</p>
+            </div>
+          </label>
+        `;
+      }).join('');
 
-      document.getElementById('p1CalDone').textContent = doneKcal.toLocaleString();
-      document.getElementById('p1CalTarget').textContent = Number(state.targetCalories).toLocaleString();
+      document.getElementById('p1CalDone').textContent = doneCal;
+      document.getElementById('p1CalTarget').textContent = targetCal;
       document.getElementById('p1ProtDone').textContent = doneP;
       document.getElementById('p1ProtTarget').textContent = targetP;
       document.getElementById('p1CarbDone').textContent = doneC;
@@ -688,428 +567,267 @@ self.addEventListener('fetch', e => e.respondWith(
       document.getElementById('p1FatDone').textContent = doneF;
       document.getElementById('p1FatTarget').textContent = targetF;
 
-      document.getElementById('p1CalBar').style.width = `${Math.min(100, (doneKcal / Math.max(1, state.targetCalories)) * 100)}%`;
-      document.getElementById('p1ProtBar').style.width = `${Math.min(100, (doneP / Math.max(1, targetP)) * 100)}%`;
-      document.getElementById('p1CarbBar').style.width = `${Math.min(100, (doneC / Math.max(1, targetC)) * 100)}%`;
-      document.getElementById('p1FatBar').style.width = `${Math.min(100, (doneF / Math.max(1, targetF)) * 100)}%`;
+      const pct = (a, b) => `${Math.min(100, Math.round((a / Math.max(1, b)) * 100))}%`;
+      document.getElementById('p1CalBar').style.width = pct(doneCal, targetCal);
+      document.getElementById('p1ProtBar').style.width = pct(doneP, targetP);
+      document.getElementById('p1CarbBar').style.width = pct(doneC, targetC);
+      document.getElementById('p1FatBar').style.width = pct(doneF, targetF);
 
-      const adh = state.meals.length ? Math.round((doneCount / state.meals.length) * 100) : 0;
-      document.getElementById('p1Adherence').textContent = `${adh}%`;
-
-      const row = state.tracker.find(r => r.date === activeDate);
-      const dayKey = row ? row.dayName : 'Mon';
-      const gymInfo = GYM_SPLIT[dayKey] || GYM_SPLIT.Mon;
-
-      const timeline = document.getElementById('mealsTimeline');
-      timeline.innerHTML = state.meals.map((m, idx) => {
-        const checked = !!checks[m.id];
-        const gymBlock = idx === 3 ? `
-          <div class="relative pl-11 mt-3">
-            <span class="absolute left-2.5 top-3.5 w-4 h-4 rounded-full bg-indigo-500 ring-4 ring-indigo-500/20"></span>
-            <div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/70 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-indigo-600 text-white mr-2">5:00 PM – 6:15 PM</span>
-                <strong class="text-xs sm:text-sm text-slate-900 dark:text-white">Gym: ${gymInfo.title}</strong>
-              </div>
-              <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-300">${gymInfo.cardio}</span>
-            </div>
-          </div>
-        ` : '';
-
-        return `
-          <div class="relative pl-11">
-            <button onclick="toggleMealDone('${m.id}')" class="absolute left-2.5 top-4 w-5 h-5 rounded-full border-2 flex items-center justify-center transition ${checked ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600'}">
-              ${checked ? '✓' : ''}
-            </button>
-            <div onclick="toggleMealDone('${m.id}')" class="cursor-pointer p-4 rounded-2xl border transition ${checked ? 'bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-300/70 dark:border-emerald-800 opacity-85' : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 hover:border-emerald-400/70'}">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">${m.time}</span>
-                  <span class="text-sm font-bold ${checked ? 'line-through text-slate-500' : 'text-slate-900 dark:text-white'}">${m.name}</span>
-                </div>
-                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">${m.p}g P · ${m.c}g C · ${m.f}g F · <strong class="text-emerald-600 dark:text-emerald-400">${m.kcal} kcal</strong></span>
-              </div>
-              <p class="mt-1.5 text-xs text-slate-600 dark:text-slate-400">${m.desc}</p>
-            </div>
-          </div>
-          ${gymBlock}
-        `;
-      }).join('');
+      list.querySelectorAll('input[data-meal]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          state.checks[state.activeDate] = state.checks[state.activeDate] || {};
+          state.checks[state.activeDate][cb.dataset.meal] = cb.checked;
+          localStorage.setItem(STORAGE_KEYS.checks, JSON.stringify(state.checks));
+          syncActiveDayFromMeals();
+          renderToday();
+          renderTracker();
+          pushToWebhook(state.rows.find(r => r.date === state.activeDate), true);
+        });
+      });
     }
 
-    window.toggleMealDone = function(mealId) {
-      const checks = ensureDayChecks(activeDate);
-      checks[mealId] = !checks[mealId];
-      syncPage1ToTracker(activeDate);
-      renderPage1();
-      renderTracker();
-      showToast(`Synced ${activeDate} to Page 3 (Daily Tracker)`);
-    };
-
-    document.getElementById('todayGymCompletedCheckbox').addEventListener('change', (e) => {
-      const checks = ensureDayChecks(activeDate);
-      checks.gym = e.target.checked;
-      syncPage1ToTracker(activeDate);
-      renderTracker();
-      showToast(`Gym status (${e.target.checked ? 'Y' : 'N'}) synced to Page 3`);
-    });
-
-    document.getElementById('activeDateSelect').addEventListener('change', (e) => {
-      activeDate = e.target.value;
-      renderPage1();
-    });
-
-    const calNum = document.getElementById('targetCaloriesNum');
-    const calSlider = document.getElementById('targetCaloriesSlider');
-    function syncCaloriesInput(val) {
-      const clamped = Math.max(1600, Math.min(3500, Number(val) || 2180));
-      state.targetCalories = clamped;
-      calNum.value = clamped;
-      calSlider.value = clamped;
-      persist();
-    }
-    calNum.addEventListener('input', e => syncCaloriesInput(e.target.value));
-    calSlider.addEventListener('input', e => syncCaloriesInput(e.target.value));
-
-    document.getElementById('cuisineSelect').addEventListener('change', e => {
-      state.cuisine = e.target.value;
-      persist();
-    });
-
-    // Generate Meal Plan with Gemini (with structured JSON fallback)
-    document.getElementById('generateMealPlanBtn').addEventListener('click', async () => {
-      const status = document.getElementById('mealGenStatus');
-      status.classList.remove('hidden');
-
-      let generated = null;
-      if (state.geminiKey) {
-        try {
-          const prompt = `Create a 6-meal daily fitness meal plan for ${state.targetCalories} kcal in ${state.cuisine} cuisine. Return strict JSON: {"meals":[{"time":"8:00 AM","name":"Meal 1: Breakfast","desc":"...","kcal":400,"p":30,"c":40,"f":12}]}`;
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { responseMimeType: 'application/json' }
-            })
-          });
-          if (res.ok) {
-            const json = await res.json();
-            const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-            const parsed = safeParseJson(text);
-            if (Array.isArray(parsed?.meals) && parsed.meals.length === 6) {
-              generated = parsed.meals.map((m, i) => ({
-                id: `meal_${i + 1}`,
-                time: m.time || '12:00 PM',
-                name: m.name || `Meal ${i + 1}`,
-                desc: m.desc || '',
-                kcal: Number(m.kcal) || 0,
-                p: Number(m.p) || 0,
-                c: Number(m.c) || 0,
-                f: Number(m.f) || 0
-              }));
-            }
-          }
-        } catch (_) { /* fallback below */ }
-      }
-
-      if (!generated) {
-        generated = buildMealsFromTemplate(state.cuisine, state.targetCalories);
-        showToast(state.geminiKey ? 'Gemini fallback used; structured meal plan loaded.' : 'No Gemini key set — structured cuisine plan generated!', 'info');
-      } else {
-        showToast(`Gemini generated ${state.cuisine} meal plan (${state.targetCalories} kcal)!`);
-      }
-
-      state.meals = generated;
-      syncPage1ToTracker(activeDate);
-      persist();
-      status.classList.add('hidden');
-      renderPage1();
-      renderTracker();
-    });
-
-    // ==================== RENDER PAGE 2: GYM SPLIT ====================
-    let timerId = null, timerSec = 0;
     function renderGym() {
-      const pills = document.getElementById('gymDayPills');
-      pills.innerHTML = Object.keys(GYM_SPLIT).map(d => `
-        <button onclick="selectGymDay('${d}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${d === selectedGymDay ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${d}</button>
-      `).join('');
-
-      const w = GYM_SPLIT[selectedGymDay];
-      document.getElementById('gymWorkoutCard').innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
-          <h3 class="text-base font-bold">${selectedGymDay}: ${w.title}</h3>
-          <span class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">${w.cardio}</span>
-        </div>
-        <div class="space-y-2">
-          ${w.exercises.map((ex, i) => {
-            const key = `${selectedGymDay}_${i}`;
-            const checked = !!state.gymChecks[key];
-            return `
-              <label class="cursor-pointer flex items-center justify-between gap-3 p-3 rounded-xl border bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
-                <span class="flex items-center gap-3">
-                  <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleGymEx('${key}')" class="w-4 h-4 accent-emerald-500" />
-                  <span class="text-xs sm:text-sm font-semibold ${checked ? 'line-through text-slate-400' : ''}">${ex.name}</span>
-                </span>
-                <span class="text-xs font-mono text-indigo-600 dark:text-indigo-300">${ex.sets} · ${ex.rest}</span>
-              </label>
-            `;
-          }).join('')}
-        </div>
-      `;
+      const days = Object.keys(GYM_SPLIT);
+      document.getElementById('gymDayPills').innerHTML = days.map(d =>
+        `<button data-gymday="${d}" class="px-3 py-1.5 rounded-xl text-xs font-bold ${d === state.selectedGymDay ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">${d}</button>`
+      ).join('');
+      document.querySelectorAll('[data-gymday]').forEach(btn => {
+        btn.onclick = () => { state.selectedGymDay = btn.dataset.gymday; renderGym(); };
+      });
+      const plan = GYM_SPLIT[state.selectedGymDay];
+      document.getElementById('gymExercisesList').innerHTML = plan.items.map((ex, i) => {
+        const key = `${state.activeDate}_${state.selectedGymDay}_${i}`;
+        const checked = !!state.gymChecks[key];
+        return `<label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <input type="checkbox" data-gymkey="${key}" ${checked ? 'checked' : ''} class="w-4 h-4 accent-emerald-600" />
+          <span class="text-sm font-medium ${checked ? 'line-through text-slate-400' : ''}">${ex}</span>
+        </label>`;
+      }).join('');
+      document.querySelectorAll('[data-gymkey]').forEach(cb => {
+        cb.onchange = () => {
+          state.gymChecks[cb.dataset.gymkey] = cb.checked;
+          state.gymChecks[state.activeDate] = cb.checked;
+          localStorage.setItem(STORAGE_KEYS.gymChecks, JSON.stringify(state.gymChecks));
+          syncActiveDayFromMeals();
+          renderGym();
+          renderTracker();
+        };
+      });
     }
-    window.selectGymDay = d => { selectedGymDay = d; renderGym(); };
-    window.toggleGymEx = k => { state.gymChecks[k] = !state.gymChecks[k]; persist(); renderGym(); };
 
-    document.querySelectorAll('.rest-btn').forEach(btn => btn.addEventListener('click', () => {
-      clearInterval(timerId);
-      timerSec = Number(btn.dataset.sec);
-      const disp = document.getElementById('restTimerDisplay');
-      const tick = () => {
-        disp.textContent = `${String(Math.floor(timerSec/60)).padStart(2,'0')}:${String(timerSec%60).padStart(2,'0')}`;
-      };
-      tick();
-      timerId = setInterval(() => {
-        timerSec--;
-        tick();
-        if (timerSec <= 0) { clearInterval(timerId); showToast('Rest timer done!', 'info'); }
-      }, 1000);
-    }));
-    document.getElementById('restStopBtn').addEventListener('click', () => {
-      clearInterval(timerId);
-      timerSec = 0;
-      document.getElementById('restTimerDisplay').textContent = '00:00';
-    });
-
-    // ==================== RENDER PAGE 3: 14-DAY TRACKER ====================
     function renderTracker() {
-      const tbody = document.getElementById('trackerTableBody');
-      tbody.innerHTML = state.tracker.map((r, idx) => `
-        <tr class="${r.date === activeDate ? 'bg-emerald-50/40 dark:bg-emerald-950/20' : ''}">
-          <td class="px-3 py-2 font-semibold">${r.dayName} ${r.date.slice(5)}</td>
-          <td class="px-3 py-2">
-            ${r.syncedFromPage1
-              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Auto-synced from Today\'s Plan</span>'
-              : '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">Pending</span>'}
-          </td>
-          <td class="px-3 py-2"><input type="number" step="0.1" value="${r.weight}" onchange="editTracker(${idx},'weight',this.value)" class="w-16 rounded border border-slate-300 dark:border-slate-700 bg-transparent px-1.5 py-0.5" /></td>
-          <td class="px-3 py-2 font-bold text-emerald-600 dark:text-emerald-400">${r.calories}</td>
-          <td class="px-3 py-2 font-mono">${r.protein}/${r.carbs}/${r.fat}</td>
-          <td class="px-3 py-2 font-bold">${r.adherence}%</td>
-          <td class="px-3 py-2 font-bold ${r.gym === 'Y' ? 'text-emerald-500' : 'text-slate-400'}">${r.gym}</td>
-          <td class="px-3 py-2"><input type="number" step="0.1" value="${r.water}" onchange="editTracker(${idx},'water',this.value)" class="w-14 rounded border border-slate-300 dark:border-slate-700 bg-transparent px-1.5 py-0.5" /></td>
-          <td class="px-3 py-2"><input type="number" step="100" value="${r.steps}" onchange="editTracker(${idx},'steps',this.value)" class="w-20 rounded border border-slate-300 dark:border-slate-700 bg-transparent px-1.5 py-0.5" /></td>
-          <td class="px-3 py-2"><input type="number" step="0.5" value="${r.sleep}" onchange="editTracker(${idx},'sleep',this.value)" class="w-14 rounded border border-slate-300 dark:border-slate-700 bg-transparent px-1.5 py-0.5" /></td>
-          <td class="px-3 py-2"><input type="number" min="1" max="10" value="${r.energy}" onchange="editTracker(${idx},'energy',this.value)" class="w-12 rounded border border-slate-300 dark:border-slate-700 bg-transparent px-1.5 py-0.5" /></td>
-          <td class="px-3 py-2"><input type="text" value="${r.notes.replace(/"/g,'&quot;')}" onchange="editTracker(${idx},'notes',this.value)" placeholder="Note..." class="w-32 rounded border border-slate-300 dark:border-slate-700 bg-transparent px-1.5 py-0.5" /></td>
+      const rows = state.rows;
+      document.getElementById('trackerRangeInfo').textContent =
+        rows.length ? `${rows[0].date} to ${rows[rows.length - 1].date} (${rows.length} days)` : 'No rows';
+
+      const weights = rows.map(r => parseFloat(r.weight)).filter(n => !isNaN(n));
+      const steps = rows.map(r => parseFloat(r.steps)).filter(n => !isNaN(n));
+      const adh = rows.map(r => parseFloat(r.adherence)).filter(n => !isNaN(n));
+      const workouts = rows.filter(r => String(r.gym).toUpperCase() === 'Y').length;
+
+      document.getElementById('kpiAvgWeight').textContent = weights.length ? (weights.reduce((a, b) => a + b, 0) / weights.length).toFixed(1) : '—';
+      document.getElementById('kpiAvgSteps').textContent = steps.length ? Math.round(steps.reduce((a, b) => a + b, 0) / steps.length).toLocaleString() : '—';
+      document.getElementById('kpiWorkouts').textContent = workouts;
+      document.getElementById('kpiAdherence').textContent = adh.length ? `${Math.round(adh.reduce((a, b) => a + b, 0) / adh.length)}%` : '—';
+
+      document.getElementById('trackerTableBody').innerHTML = rows.slice(0, 120).map(r => `
+        <tr class="${r.date === state.activeDate ? 'bg-emerald-50/60 dark:bg-emerald-950/20' : ''}">
+          <td class="p-2 font-mono whitespace-nowrap">${r.date}</td>
+          <td class="p-2">${r.day}</td>
+          <td class="p-2">${r.weight || ''}</td>
+          <td class="p-2">${r.calories || ''}</td>
+          <td class="p-2">${r.protein || ''}</td>
+          <td class="p-2">${r.carbs || ''}</td>
+          <td class="p-2">${r.fat || ''}</td>
+          <td class="p-2">${r.water || ''}</td>
+          <td class="p-2">${r.steps || ''}</td>
+          <td class="p-2">${r.adherence ? r.adherence + '%' : ''}</td>
+          <td class="p-2">${r.gym || ''}</td>
+          <td class="p-2">${r.notes || ''}</td>
         </tr>
       `).join('');
+
+      const syncedAt = localStorage.getItem(STORAGE_KEYS.syncedAt);
+      document.getElementById('syncMetaText').textContent = syncedAt
+        ? `Last CSV sync: ${new Date(syncedAt).toLocaleString()}`
+        : '2027 Tracker • Page 1 ↔ Page 3 Auto-Sync';
     }
-    window.editTracker = function(idx, field, val) {
-      const row = state.tracker[idx];
-      if (!row) return;
-      row[field] = field === 'notes' ? val : (Number(val) || 0);
-      persist();
-      renderCharts();
+
+    function renderChart() {
+      const ctx = document.getElementById('trendChart');
+      const sample = state.rows.filter(r => r.calories || r.steps).slice(-14);
+      if (state.chart) state.chart.destroy();
+      state.chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: sample.map(r => r.date.slice(5)),
+          datasets: [
+            { label: 'Calories', data: sample.map(r => Number(r.calories || 0)), borderColor: '#10b981', tension: 0.3 },
+            { label: 'Protein (g)', data: sample.map(r => Number(r.protein || 0)), borderColor: '#6366f1', tension: 0.3 }
+          ]
+        },
+        options: { responsive: true }
+      });
+    }
+
+    async function pushToWebhook(row, silent = false) {
+      if (!state.webhookUrl || !row) return;
+      try {
+        await fetch(state.webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ sheet: 'Daily Tracker', ...row })
+        });
+        if (!silent) toast('Pushed to Google Sheet');
+      } catch (e) {
+        if (!silent) toast('Webhook failed: ' + e.message);
+      }
+    }
+
+    async function callGemini(prompt) {
+      if (!state.geminiKey) throw new Error('Add your Gemini API key first');
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || 'Gemini request failed');
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    }
+
+    function renderAll() {
+      renderToday();
+      renderGym();
+      renderTracker();
+      renderChart();
+      lucide.createIcons();
+    }
+
+    // Events
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('border-emerald-500', 'text-emerald-600', 'dark:text-emerald-400', 'bg-emerald-50/50', 'dark:bg-emerald-950/30'));
+        btn.classList.add('border-emerald-500', 'text-emerald-600', 'dark:text-emerald-400', 'bg-emerald-50/50', 'dark:bg-emerald-950/30');
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`panel-${btn.dataset.tab}`).classList.remove('hidden');
+      };
+    });
+
+    const calSlider = document.getElementById('targetCaloriesSlider');
+    const calNum = document.getElementById('targetCaloriesNum');
+    calSlider.oninput = () => { calNum.value = calSlider.value; };
+    calNum.oninput = () => { calSlider.value = calNum.value; };
+
+    document.getElementById('activeDateSelect').onchange = (e) => {
+      state.activeDate = e.target.value;
+      localStorage.setItem(STORAGE_KEYS.activeDate, state.activeDate);
+      renderToday();
+      renderTracker();
     };
 
-    document.getElementById('exportTrackerCsvBtn').addEventListener('click', () => {
-      const headers = ['Date','Day','Weight','Calories','Protein','Carbs','Fat','Adherence','Gym','Water','Steps','Sleep','Energy','Notes'];
-      const lines = [headers.join(','), ...state.tracker.map(r => [r.date,r.dayName,r.weight,r.calories,r.protein,r.carbs,r.fat,r.adherence,r.gym,r.water,r.steps,r.sleep,r.energy,`"${(r.notes||'').replace(/"/g,'""')}"`].join(','))];
+    document.getElementById('syncNowBtn').onclick = () => syncCsv({ resetLocal: false });
+    document.getElementById('resetCacheResyncBtn').onclick = () => syncCsv({ resetLocal: true });
+    document.getElementById('pushWebhookBtn').onclick = () => pushToWebhook(state.rows.find(r => r.date === state.activeDate), false);
+
+    document.getElementById('exportCsvBtn').onclick = () => {
+      const headers = ['Date','Day','Weight','Calories','Protein','Carbs','Fat','Water','Steps','Adherence','Gym','Notes'];
+      const lines = [headers.join(','), ...state.rows.map(r => [r.date,r.day,r.weight,r.calories,r.protein,r.carbs,r.fat,r.water,r.steps,r.adherence,r.gym,`"${(r.notes||'').replace(/"/g,'""')}"`].join(','))];
       const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = 'Daily_Tracker_14Day.csv'; a.click();
-      URL.revokeObjectURL(url);
-      showToast('Exported 14-day CSV!');
-    });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'daily_tracker_2027.csv';
+      a.click();
+    };
 
-    document.getElementById('pushWebhookBtn').addEventListener('click', async () => {
-      if (!state.webhookUrl) { showToast('Set your Apps Script Webhook URL in Sheets Backend first.', 'error'); return; }
+    document.getElementById('generateMealPlanBtn').onclick = async () => {
+      const targetCal = Number(calNum.value || 2180);
+      const cuisine = document.getElementById('cuisineSelect').value;
+      const status = document.getElementById('mealGenStatus');
+      status.classList.remove('hidden');
       try {
-        await fetch(state.webhookUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rows: state.tracker }) });
-        showToast('Sent 14-day tracker payload to Apps Script!');
-      } catch (_) {
-        showToast('Failed to reach Apps Script webhook.', 'error');
+        const prompt = `Create 6 meals totaling ~${targetCal} kcal in ${cuisine} cuisine. Return strictly JSON array of 6 objects with keys: id, time, name, items, protein, carbs, fat, calories.`;
+        const text = await callGemini(prompt);
+        const match = text.match(/\[[\s\S]*\]/);
+        if (!match) throw new Error('Invalid JSON response');
+        state.meals = JSON.parse(match[0]);
+        localStorage.setItem(STORAGE_KEYS.meals, JSON.stringify(state.meals));
+        document.getElementById('aiUpdatedPill').classList.remove('hidden');
+        renderToday();
+        toast('Generated new meal plan with Gemini');
+      } catch (e) {
+        toast(e.message);
+      } finally {
+        status.classList.add('hidden');
       }
-    });
+    };
 
-    // ==================== PAGE 4: AI WEEKLY REVIEW ====================
-    let chW, chC, chA;
-    function renderCharts() {
-      const isDark = document.documentElement.classList.contains('dark');
-      const tick = isDark ? '#94a3b8' : '#475569';
-      const grid = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.25)';
-      const labels = state.tracker.map(r => r.date.slice(5));
-      const opts = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tick, font: { size: 9 } }, grid: { display: false } }, y: { ticks: { color: tick, font: { size: 9 } }, grid: { color: grid } } } };
-
-      if (chW) chW.destroy();
-      if (chC) chC.destroy();
-      if (chA) chA.destroy();
-
-      chW = new Chart(document.getElementById('chartWeight'), { type: 'line', data: { labels, datasets: [{ data: state.tracker.map(r => Number(r.weight) || null), borderColor: '#10b981', tension: 0.3, spanGaps: true }] }, options: opts });
-      chC = new Chart(document.getElementById('chartCalories'), { type: 'bar', data: { labels, datasets: [{ data: state.tracker.map(r => r.calories), backgroundColor: '#6366f1', borderRadius: 4 }] }, options: opts });
-      chA = new Chart(document.getElementById('chartAdherence'), { type: 'line', data: { labels, datasets: [{ data: state.tracker.map(r => r.adherence), borderColor: '#f59e0b', tension: 0.3 }] }, options: opts });
-    }
-
-    function renderAiReview(rev) {
+    document.getElementById('analyzeWeekBtn').onclick = async () => {
       const out = document.getElementById('aiReviewOutput');
-      out.classList.remove('hidden');
-      out.innerHTML = `
-        <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-base font-bold">Weekly Review &amp; Proposed Adjustments</h3>
-            <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">New Target: ${rev.newTargetCalories} kcal</span>
-          </div>
-          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${rev.summary}</p>
-          <p class="text-xs text-emerald-700 dark:text-emerald-300 font-medium"><strong>Gym Tweak:</strong> ${rev.gymAdjustment}</p>
-          <button id="applyAiReviewBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-            <i data-lucide="check-check" class="w-4 h-4"></i> Apply AI Updates to My Plan
-          </button>
-        </div>
-      `;
-      lucide.createIcons();
-      document.getElementById('applyAiReviewBtn').addEventListener('click', () => {
-        state.targetCalories = Number(rev.newTargetCalories) || state.targetCalories;
-        state.meals = buildMealsFromTemplate(state.cuisine, state.targetCalories);
-        state.aiUpdated = true;
-        GYM_SPLIT.Mon.cardio = `15 min LISS · ${rev.gymAdjustment}`;
-        syncPage1ToTracker(activeDate);
-        persist();
-        renderPage1();
-        renderGym();
-        renderTracker();
-        showToast('Applied AI weekly updates to Page 1 & Page 2!');
-      });
-    }
-
-    document.getElementById('analyzeWeekBtn').addEventListener('click', async () => {
-      const last7 = state.tracker.slice(-7);
-      const loading = document.getElementById('aiReviewLoading');
-      loading.classList.remove('hidden');
-
-      let rev = null;
-      if (state.geminiKey) {
-        try {
-          const prompt = `Analyze these 7 days of fitness logs and return JSON {"summary":"...","newTargetCalories":2180,"gymAdjustment":"..."}: ${JSON.stringify(last7)}`;
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
-          });
-          if (res.ok) {
-            const j = await res.json();
-            rev = safeParseJson(j?.candidates?.[0]?.content?.parts?.[0]?.text);
-          }
-        } catch (_) {}
+      out.textContent = 'Analyzing your recent rows with Gemini...';
+      try {
+        const recent = state.rows.filter(r => r.calories || r.steps || r.weight).slice(-7);
+        const text = await callGemini(`Analyze this fitness tracker data and give concise wins, gaps, and next-week meal/gym adjustments:\n${JSON.stringify(recent)}`);
+        out.textContent = text;
+      } catch (e) {
+        out.textContent = e.message;
       }
+    };
 
-      if (!rev || !rev.newTargetCalories) {
-        const avgAdh = Math.round(last7.reduce((s, r) => s + r.adherence, 0) / Math.max(1, last7.length));
-        const delta = avgAdh >= 90 ? -50 : 0;
-        rev = {
-          summary: `Avg adherence across the last 7 days was ${avgAdh}%. ${avgAdh >= 90 ? 'Strong consistency — minor -50 kcal refinement suggested.' : 'Focus on hitting 85%+ meal adherence before changing calories.'}`,
-          newTargetCalories: Math.max(1600, Math.min(3500, state.targetCalories + delta)),
-          gymAdjustment: 'Add +1 rep or +2.5kg on top sets where form is crisp.'
-        };
-      }
-
-      loading.classList.add('hidden');
-      state.lastAiReview = rev;
-      persist();
-      renderAiReview(rev);
-      showToast('Weekly AI Review ready!');
-    });
-
-    // ==================== MODALS & TABS ====================
-    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => {
-      const tab = btn.dataset.tab;
-      document.querySelectorAll('.nav-btn').forEach(b => {
-        b.classList.remove('border-emerald-500','text-emerald-600','dark:text-emerald-400','bg-emerald-50/50','dark:bg-emerald-950/30','font-semibold');
-        b.classList.add('border-transparent','text-slate-600','dark:text-slate-400','font-medium');
-      });
-      btn.classList.add('border-emerald-500','text-emerald-600','dark:text-emerald-400','bg-emerald-50/50','dark:bg-emerald-950/30','font-semibold');
-      btn.classList.remove('border-transparent','text-slate-600','dark:text-slate-400','font-medium');
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`panel-${tab}`).classList.remove('hidden');
-      if (tab === 'tracker') renderTracker();
-      if (tab === 'ai') renderCharts();
-    }));
-
-    document.getElementById('openSheetsModalBtn').addEventListener('click', () => {
+    // Modals
+    document.getElementById('openSheetsModalBtn').onclick = () => {
       document.getElementById('csvUrlInput').value = state.csvUrl;
       document.getElementById('webhookUrlInput').value = state.webhookUrl;
       document.getElementById('sheetsModal').classList.remove('hidden');
-    });
-    document.getElementById('saveSheetsConfigBtn').addEventListener('click', () => {
-      state.csvUrl = document.getElementById('csvUrlInput').value.trim();
+    };
+    document.getElementById('closeSheetsModalBtn').onclick = () => document.getElementById('sheetsModal').classList.add('hidden');
+    document.getElementById('saveSheetsConfigBtn').onclick = () => {
+      state.csvUrl = document.getElementById('csvUrlInput').value.trim() || DEFAULT_CSV_URL;
       state.webhookUrl = document.getElementById('webhookUrlInput').value.trim();
-      persist();
+      localStorage.setItem(STORAGE_KEYS.csvUrl, state.csvUrl);
+      localStorage.setItem(STORAGE_KEYS.webhookUrl, state.webhookUrl);
       document.getElementById('sheetsModal').classList.add('hidden');
-      showToast('Sheets backend config saved!');
-    });
-    document.getElementById('pullCsvBtn').addEventListener('click', async () => {
-      const url = document.getElementById('csvUrlInput').value.trim();
-      if (!url) { showToast('Enter a CSV URL first.', 'error'); return; }
-      try {
-        const res = await fetch(url);
-        const text = await res.text();
-        const lines = text.trim().split(/\r?\n/).slice(1);
-        lines.forEach(line => {
-          const cols = line.split(',').map(c => c.replace(/^"|"$/g,'').trim());
-          const match = state.tracker.find(r => r.date === cols[0]);
-          if (match) {
-            match.weight = cols[2] || match.weight;
-            match.calories = Number(cols[3]) || match.calories;
-            match.protein = Number(cols[4]) || match.protein;
-            match.carbs = Number(cols[5]) || match.carbs;
-            match.fat = Number(cols[6]) || match.fat;
-            match.adherence = Number(cols[7]) || match.adherence;
-            match.gym = cols[8] || match.gym;
-          }
-        });
-        persist();
-        renderTracker();
-        showToast('Pulled CSV rows from Google Sheets!');
-      } catch (_) {
-        showToast('Could not fetch CSV (check publish/CORS settings).', 'error');
-      }
-    });
+      syncCsv({ resetLocal: false });
+    };
 
-    function updateGeminiLabel() {
-      document.getElementById('geminiKeyBtnLabel').textContent = state.geminiKey ? 'Gemini Key ✓' : 'Gemini Key';
-    }
-    document.getElementById('openGeminiModalBtn').addEventListener('click', () => {
-      document.getElementById('geminiApiKeyInput').value = state.geminiKey;
+    document.getElementById('openGeminiModalBtn').onclick = () => {
+      document.getElementById('geminiKeyInput').value = state.geminiKey;
       document.getElementById('geminiModal').classList.remove('hidden');
-    });
-    document.getElementById('saveGeminiKeyBtn').addEventListener('click', () => {
-      state.geminiKey = document.getElementById('geminiApiKeyInput').value.trim();
-      persist();
-      updateGeminiLabel();
+    };
+    document.getElementById('closeGeminiModalBtn').onclick = () => document.getElementById('geminiModal').classList.add('hidden');
+    document.getElementById('saveGeminiKeyBtn').onclick = () => {
+      state.geminiKey = document.getElementById('geminiKeyInput').value.trim();
+      localStorage.setItem(STORAGE_KEYS.geminiKey, state.geminiKey);
+      document.getElementById('geminiKeyBtnLabel').textContent = state.geminiKey ? 'Key Saved' : 'Gemini Key';
       document.getElementById('geminiModal').classList.add('hidden');
-      showToast('Gemini API key saved in localStorage!');
-    });
-    document.getElementById('clearGeminiKeyBtn').addEventListener('click', () => {
-      state.geminiKey = '';
-      document.getElementById('geminiApiKeyInput').value = '';
-      persist();
-      updateGeminiLabel();
-      showToast('Gemini API key cleared.', 'info');
-    });
+      toast('Gemini key saved');
+    };
 
-    document.getElementById('openPwaModalBtn').addEventListener('click', () => document.getElementById('pwaModal').classList.remove('hidden'));
-    document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.add('hidden')));
-    document.getElementById('themeToggleBtn').addEventListener('click', () => { document.documentElement.classList.toggle('dark'); renderCharts(); });
+    document.getElementById('themeToggleBtn').onclick = () => document.documentElement.classList.toggle('dark');
 
-    // ==================== INIT ====================
-    lucide.createIcons();
-    updateGeminiLabel();
-    renderPage1();
-    renderGym();
-    renderTracker();
-    renderCharts();
-    if (state.lastAiReview) renderAiReview(state.lastAiReview);
+    // Rest timer
+    let restSeconds = 90, timerId = null;
+    const timerBtn = document.getElementById('timerToggleBtn');
+    const updateTimerLabel = () => {
+      const m = String(Math.floor(restSeconds / 60)).padStart(2, '0');
+      const s = String(restSeconds % 60).padStart(2, '0');
+      timerBtn.textContent = `Rest: ${m}:${s}`;
+    };
+    document.querySelectorAll('.timer-preset').forEach(b => {
+      b.onclick = () => { clearInterval(timerId); timerId = null; restSeconds = Number(b.dataset.timer); updateTimerLabel(); };
+    });
+    timerBtn.onclick = () => {
+      if (timerId) { clearInterval(timerId); timerId = null; return; }
+      timerId = setInterval(() => {
+        if (restSeconds > 0) { restSeconds--; updateTimerLabel(); }
+        else { clearInterval(timerId); timerId = null; toast('Rest timer done!'); }
+      }, 1000);
+    };
+
+    // Boot
+    if (state.geminiKey) document.getElementById('geminiKeyBtnLabel').textContent = 'Key Saved';
+    syncCsv({ resetLocal: false });
   </script>
 </body>
 </html>
